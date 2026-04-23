@@ -148,23 +148,22 @@ class Player {
         // 移动输入
         let moveInput = 0;
         
-        if (!this.isCrouching) {
-            if (keyboard.isMappingDown('MOVE_LEFT')) {
-                moveInput = -1;
-                this.facingRight = false;
-                this.direction = -1;
-            }
-            if (keyboard.isMappingDown('MOVE_RIGHT')) {
-                moveInput = 1;
-                this.facingRight = true;
-                this.direction = 1;
-            }
+        if (keyboard.isMappingDown('MOVE_LEFT')) {
+            moveInput = -1;
+            this.facingRight = false;
+            this.direction = -1;
+        }
+        if (keyboard.isMappingDown('MOVE_RIGHT')) {
+            moveInput = 1;
+            this.facingRight = true;
+            this.direction = 1;
         }
         
-        // 应用移动速度
-        const currentSpeed = this.speedUpActive ? 
+        // 应用移动速度（下蹲时速度减半）
+        const baseSpeed = this.speedUpActive ? 
             this.moveSpeed + GAME_CONSTANTS.ITEMS.TYPES.SPEED.VALUE : 
             this.moveSpeed;
+        const currentSpeed = this.isCrouching ? baseSpeed * 0.5 : baseSpeed;
         
         this.vx = moveInput * currentSpeed;
         
@@ -193,8 +192,8 @@ class Player {
             this.startSpecialAttack();
         }
         
-        // 交互按键（E键）
-        this.interactPressed = keyboard.isMappingPressed('INTERACT');
+        // 交互按键（E键）- 使用 isMappingDown 允许按住键后走到门前触发
+        this.interactPressed = keyboard.isMappingDown('INTERACT');
     }
 
     // 开始普通攻击
@@ -336,6 +335,20 @@ class Player {
             }
         });
         
+        // 检查障碍物水平碰撞
+        const obstacles = level.getObstacles();
+        obstacles.forEach(obstacle => {
+            if (Utils.rectCollision(this.getCollisionRect(currentHeight), obstacle)) {
+                // 根据移动方向处理碰撞
+                if (this.vx > 0) {
+                    this.x = obstacle.x - this.width;
+                } else if (this.vx < 0) {
+                    this.x = obstacle.x + obstacle.width;
+                }
+                this.vx = 0;
+            }
+        });
+        
         // 垂直移动和碰撞检测
         this.y += this.vy * dt;
         this.isGrounded = false;
@@ -365,6 +378,27 @@ class Player {
                 else if (this.vy < 0) {
                     if (this.y - this.vy * dt >= platform.y + platform.height) {
                         this.y = platform.y + platform.height;
+                        this.vy = 0;
+                    }
+                }
+            }
+        });
+        
+        // 障碍物垂直碰撞
+        obstacles.forEach(obstacle => {
+            if (Utils.rectCollision(this.getCollisionRect(currentHeight), obstacle)) {
+                // 从上方落下（站在障碍物上）
+                if (this.vy > 0) {
+                    if (this.y + currentHeight - this.vy * dt <= obstacle.y) {
+                        this.y = obstacle.y - currentHeight;
+                        this.vy = 0;
+                        this.isGrounded = true;
+                    }
+                }
+                // 从下方撞击
+                else if (this.vy < 0) {
+                    if (this.y - this.vy * dt >= obstacle.y + obstacle.height) {
+                        this.y = obstacle.y + obstacle.height;
                         this.vy = 0;
                     }
                 }

@@ -110,6 +110,11 @@ class Level {
         return this.traps;
     }
 
+    // 获取障碍物列表
+    getObstacles() {
+        return this.obstacles;
+    }
+
     // 获取终点门
     getDoor() {
         return this.door;

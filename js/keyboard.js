@@ -41,7 +41,9 @@ class Keyboard {
         // 防止这些按键触发默认行为
         const preventKeys = [
             'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
-            'KeyW', 'KeyA', 'KeyS', 'KeyD'
+            'KeyW', 'KeyA', 'KeyS', 'KeyD',
+            'KeyJ', 'KeyK', 'KeyE', 'KeyZ', 'KeyX',
+            'Escape'
         ];
         return preventKeys.includes(code);
     }
