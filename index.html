@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火柴剑客：斩魂之旅</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- 主菜单 -->
+        <div id="main-menu" class="menu active">
+            <h1 class="game-title">火柴剑客：斩魂之旅</h1>
+            <div class="menu-buttons">
+                <button id="start-btn" class="menu-btn">开始游戏</button>
+                <button id="help-btn" class="menu-btn">操作说明</button>
+                <button id="settings-btn" class="menu-btn">游戏设置</button>
+            </div>
+        </div>
+
+        <!-- 操作说明 -->
+        <div id="help-menu" class="menu">
+            <h2>操作说明</h2>
+            <div class="help-content">
+                <p><span class="key">A / ←</span> 向左移动</p>
+                <p><span class="key">D / →</span> 向右移动</p>
+                <p><span class="key">W / ↑ / 空格</span> 跳跃</p>
+                <p><span class="key">S / ↓</span> 下蹲</p>
+                <p><span class="key">J / Z</span> 普通攻击</p>
+                <p><span class="key">K / X</span> 特殊攻击</p>
+                <p><span class="key">E</span> 互动</p>
+                <p><span class="key">ESC</span> 暂停</p>
+            </div>
+            <button id="help-back-btn" class="menu-btn">返回</button>
+        </div>
+
+        <!-- 游戏设置 -->
+        <div id="settings-menu" class="menu">
+            <h2>游戏设置</h2>
+            <div class="settings-content">
+                <div class="setting-item">
+                    <label>音效音量</label>
+                    <input type="range" id="sfx-volume" min="0" max="100" value="70">
+                    <span id="sfx-volume-value">70%</span>
+                </div>
+                <div class="setting-item">
+                    <label>背景音乐</label>
+                    <input type="range" id="bgm-volume" min="0" max="100" value="50">
+                    <span id="bgm-volume-value">50%</span>
+                </div>
+                <div class="setting-item">
+                    <label>显示伤害数字</label>
+                    <input type="checkbox" id="show-damage" checked>
+                </div>
+                <div class="setting-item">
+                    <label>显示帧率</label>
+                    <input type="checkbox" id="show-fps">
+                </div>
+            </div>
+            <button id="settings-back-btn" class="menu-btn">返回</button>
+        </div>
+
+        <!-- 游戏画布 -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- 游戏UI -->
+        <div id="game-ui" class="ui-overlay">
+            <!-- 玩家状态 -->
+            <div class="player-status">
+                <div class="health-bar-container">
+                    <div class="health-bar-bg"></div>
+                    <div id="player-health-bar" class="health-bar"></div>
+                    <div class="health-text">
+                        <span id="player-current-health">100</span> / <span id="player-max-health">100</span>
+                    </div>
+                </div>
+                <div class="exp-bar-container">
+                    <div class="exp-bar-bg"></div>
+                    <div id="player-exp-bar" class="exp-bar"></div>
+                    <div class="exp-text">
+                        等级: <span id="player-level">1</span> | 经验: <span id="player-exp">0</span>/<span id="player-exp-needed">100</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 关卡信息 -->
+            <div class="level-info">
+                <div class="level-text">第 <span id="current-level">1</span> 关</div>
+                <div class="score-text">分数: <span id="score">0</span></div>
+            </div>
+
+            <!-- 暂停按钮 -->
+            <button id="pause-btn" class="pause-btn">暂停</button>
+        </div>
+
+        <!-- 暂停菜单 -->
+        <div id="pause-menu" class="menu">
+            <h2>游戏暂停</h2>
+            <div class="menu-buttons">
+                <button id="resume-btn" class="menu-btn">继续游戏</button>
+                <button id="pause-settings-btn" class="menu-btn">游戏设置</button>
+                <button id="quit-btn" class="menu-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 关卡完成 -->
+        <div id="level-complete" class="menu">
+            <h2>关卡完成！</h2>
+            <div class="level-complete-content">
+                <div class="complete-stat">
+                    <span class="stat-label">用时:</span>
+                    <span class="stat-value" id="complete-time">00:00</span>
+                </div>
+                <div class="complete-stat">
+                    <span class="stat-label">击杀敌人:</span>
+                    <span class="stat-value" id="complete-kills">0</span>
+                </div>
+                <div class="complete-stat">
+                    <span class="stat-label">获得分数:</span>
+                    <span class="stat-value" id="complete-score">0</span>
+                </div>
+                <div class="complete-stat">
+                    <span class="stat-label">获得经验:</span>
+                    <span class="stat-value" id="complete-exp">0</span>
+                </div>
+            </div>
+            <div class="menu-buttons">
+                <button id="next-level-btn" class="menu-btn">下一关</button>
+                <button id="level-complete-quit-btn" class="menu-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 游戏结束 -->
+        <div id="game-over" class="menu">
+            <h2>游戏结束</h2>
+            <div class="game-over-content">
+                <div class="game-over-stat">
+                    <span class="stat-label">最终分数:</span>
+                    <span class="stat-value" id="final-score">0</span>
+                </div>
+                <div class="game-over-stat">
+                    <span class="stat-label">到达关卡:</span>
+                    <span class="stat-value" id="final-level">1</span>
+                </div>
+                <div class="game-over-stat">
+                    <span class="stat-label">最终等级:</span>
+                    <span class="stat-value" id="final-player-level">1</span>
+                </div>
+            </div>
+            <div class="menu-buttons">
+                <button id="retry-btn" class="menu-btn">重新开始</button>
+                <button id="game-over-quit-btn" class="menu-btn">返回主菜单</button>
+            </div>
+        </div>
+
+        <!-- 升级提示 -->
+        <div id="level-up-notification" class="notification">
+            <h3>等级提升！</h3>
+            <p>等级 <span id="new-level">2</span></p>
+            <p id="level-up-bonus"></p>
+        </div>
+    </div>
+
+    <script src="js/constants.js"></script>
+    <script src="js/keyboard.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/enemy.js"></script>
+    <script src="js/items.js"></script>
+    <script src="js/level.js"></script>
+    <script src="js/camera.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
