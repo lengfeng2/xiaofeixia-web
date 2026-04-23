@@ -85,7 +85,7 @@ class Level {
 
     // 检查关卡完成
     checkLevelComplete(player) {
-        if (this.door && player.checkDoorCollision(this)) {
+        if (this.door && player.checkDoorCollision(this) && player.interactPressed) {
             // 检查是否所有BOSS都已击败（如果有）
             const bossesAlive = this.enemies.some(e => e.type === 'BOSS' && e.isAlive);
             

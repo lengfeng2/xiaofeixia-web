@@ -52,6 +52,9 @@ class Player {
         
         // 方向
         this.direction = 1; // 1 = 右, -1 = 左
+        
+        // 交互状态
+        this.interactPressed = false;
     }
 
     // 初始化玩家
@@ -68,6 +71,9 @@ class Player {
         this.specialCooldown = 0;
         this.isInvincible = false;
         this.invincibleTimer = 0;
+        this.facingRight = true;
+        this.direction = 1;
+        this.interactPressed = false;
     }
 
     // 重置玩家状态（关卡间保留等级经验）
@@ -86,7 +92,10 @@ class Player {
         this.powerUpTimer = 0;
         this.speedUpActive = false;
         this.speedUpTimer = 0;
+        this.facingRight = true;
+        this.direction = 1;
         this.health = this.maxHealth;
+        this.interactPressed = false;
     }
 
     // 更新玩家
@@ -98,7 +107,7 @@ class Player {
         this.handleInput(keyboard);
         
         // 应用物理
-        this.applyPhysics(level, dt);
+        this.applyPhysics(level, particles, dt);
         
         // 执行攻击
         if (this.isAttacking) {
@@ -183,6 +192,9 @@ class Player {
             !this.isAttacking) {
             this.startSpecialAttack();
         }
+        
+        // 交互按键（E键）
+        this.interactPressed = keyboard.isMappingPressed('INTERACT');
     }
 
     // 开始普通攻击
@@ -292,7 +304,7 @@ class Player {
     }
 
     // 应用物理
-    applyPhysics(level, dt) {
+    applyPhysics(level, particles, dt) {
         // 应用重力
         if (!this.isGrounded) {
             this.vy += GAME_CONSTANTS.GRAVITY * dt;
